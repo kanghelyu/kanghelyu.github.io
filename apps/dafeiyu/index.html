@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大肥鱼远程 Dafeiyu Remote — 原生跨平台远程桌面 | Kanghe Lyu</title>
+  <meta name="description" content="大肥鱼远程是一套源码可见的跨平台远程桌面：原生桌面 Manager 与 Viewer、P2P 直连与自建中继、自适应画质、键鼠/剪贴板/文件协作，支持 Windows、macOS、Linux 与 Android。" />
+  <meta name="theme-color" content="#071018" />
+  <link rel="canonical" href="https://kanghelyu.org/apps/dafeiyu/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="大肥鱼远程 · 原生跨平台远程桌面" />
+  <meta property="og:description" content="安静的连接，清晰的工具，原生到每一端。查看大肥鱼远程的界面、能力与下载。" />
+  <meta property="og:url" content="https://kanghelyu.org/apps/dafeiyu/" />
+  <meta property="og:image" content="https://kanghelyu.org/apps/dafeiyu/assets/manager.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="../../assets/css/base.css?v=36" />
+  <link rel="stylesheet" href="../../assets/css/page.css?v=18" />
+  <link rel="stylesheet" href="../../assets/css/unified-polish.css?v=4" />
+  <script src="../../assets/js/bg.js?v=39" defer></script>
+  <style>
+    :root {
+      --dfy-mint: #9fe3cf;
+      --dfy-mint-bright: #d3fff0;
+      --dfy-gold: #f4d9a0;
+      --dfy-paper: #fff7e8;
+      --dfy-muted: #a9bbc9;
+      --dfy-line: rgba(168, 230, 230, 0.18);
+      --dfy-panel: rgba(8, 19, 28, 0.76);
+      --dfy-panel-strong: rgba(10, 25, 35, 0.92);
+      --dfy-radius: 24px;
+      --dfy-shadow: 0 24px 70px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+    body { background: #060d14; }
+    .dfy-page { width: min(1120px, 92vw); padding-top: 74px; }
+    .dfy-page section { scroll-margin-top: 32px; }
+    .dfy-page .back { margin-bottom: 48px; }
+    .dfy-page h1 {
+      max-width: 760px;
+      margin: 14px 0 22px;
+      font-size: clamp(3rem, 7.4vw, 6.4rem);
+      line-height: 0.98;
+      letter-spacing: -0.055em;
+    }
+    .dfy-page h1 span {
+      display: block;
+      margin-top: 18px;
+      color: var(--dfy-mint);
+      font-size: 0.24em;
+      font-style: italic;
+      letter-spacing: 0.02em;
+      text-shadow: none;
+    }
+    .dfy-page h2 {
+      margin: 0 0 14px;
+      padding-left: 0;
+      color: var(--dfy-paper);
+      font-size: clamp(1.9rem, 3.8vw, 3rem);
+      font-weight: 400;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+      animation: none;
+    }
+    .dfy-page h2::before { display: none; }
+    .dfy-page h3 {
+      color: var(--dfy-paper);
+      font-size: 1.12rem;
+      font-weight: 400;
+      letter-spacing: 0.015em;
+    }
+    .dfy-page p { color: var(--dfy-muted); }
+    .dfy-page a:focus-visible { outline-offset: 5px; }
+    .skip-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 20;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--dfy-paper);
+      color: #061018;
+      transform: translateY(-160%);
+      transition: transform 180ms ease;
+    }
+    .skip-link:focus { transform: translateY(0); }
+    .hero { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 54px; align-items: center; }
+    .hero-copy { animation: fadeInUp 700ms var(--ease-out-expo) both; }
+    .brand-lockup { display: flex; align-items: center; gap: 18px; }
+    .brand-icon {
+      width: 76px;
+      height: 76px;
+      flex: 0 0 auto;
+      border-radius: 21px;
+      box-shadow: 0 16px 44px rgba(3, 12, 19, 0.46), 0 0 32px rgba(108, 224, 190, 0.12);
+    }
+    .eyebrow {
+      color: var(--dfy-mint);
+      font-size: 0.74rem;
+      letter-spacing: 0.18em;
+      line-height: 1.5;
+      text-transform: uppercase;
+    }
+    .release-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+      color: var(--dfy-muted);
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+    }
+    .release-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dfy-mint); box-shadow: 0 0 12px rgba(159, 227, 207, 0.75); }
+    .hero-lead { max-width: 580px; margin: 0; font-size: clamp(1.05rem, 1.8vw, 1.22rem); line-height: 1.9; }
+    .hero-lead strong { color: var(--dfy-paper); font-weight: 400; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .dfy-page .button { min-height: 48px; border-radius: 12px; font-size: 0.92rem; }
+    .dfy-page .button-primary { border-color: rgba(159, 227, 207, 0.5); background: rgba(159, 227, 207, 0.1); color: var(--dfy-mint-bright); }
+    .dfy-page .button-quiet { border-color: var(--dfy-line); }
+    .hero-note { margin-top: 18px !important; font-size: 0.76rem; letter-spacing: 0.03em; }
+    .hero-preview {
+      position: relative;
+      margin: 0;
+      padding: 12px;
+      border: 1px solid rgba(168, 230, 230, 0.2);
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(159, 227, 207, 0.08), rgba(255, 247, 232, 0.025));
+      box-shadow: var(--dfy-shadow);
+      transform: perspective(1400px) rotateY(-2.5deg) rotateX(1deg);
+      animation: previewIn 900ms 120ms var(--ease-out-expo) both;
+    }
+    .hero-preview::before {
+      position: absolute;
+      inset: -1px;
+      z-index: -1;
+      border-radius: inherit;
+      background: radial-gradient(circle at 80% 0%, rgba(159, 227, 207, 0.13), transparent 45%);
+      content: "";
+      filter: blur(24px);
+    }
+    .window-bar { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px 11px; }
+    .window-dots { display: flex; gap: 6px; }
+    .window-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(168, 230, 230, 0.25); }
+    .window-label { color: var(--dfy-muted); font-size: 0.64rem; letter-spacing: 0.13em; text-transform: uppercase; }
+    .hero-preview img { display: block; width: 100%; border-radius: 17px; background: #09131d; }
+    .preview-caption { display: flex; justify-content: space-between; gap: 12px; padding: 12px 6px 1px; color: var(--dfy-muted); font-size: 0.7rem; line-height: 1.5; }
+    .preview-caption span:last-child { color: var(--dfy-mint); white-space: nowrap; }
+    .section { margin-top: 112px; }
+    .section-head { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 42px; align-items: end; margin-bottom: 34px; }
+    .section-head p { max-width: 520px; margin: 0; line-height: 1.85; }
+    .section-kicker { margin-bottom: 10px; color: var(--dfy-mint); font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; }
+    .feature-grid { display: grid; grid-template-columns: 1.18fr 0.82fr 0.82fr; gap: 16px; }
+    .glass-panel { border-radius: var(--dfy-radius) !important; box-shadow: var(--dfy-shadow) !important; }
+    .feature-card { min-height: 260px; padding: 28px; }
+    .feature-card.wide { grid-row: span 2; min-height: 536px; padding: 0; overflow: hidden; }
+    .feature-number { color: var(--dfy-mint); font-size: 0.7rem; letter-spacing: 0.16em; }
+    .feature-card h3 { margin: 22px 0 12px; font-size: 1.3rem; }
+    .feature-card p { font-size: 0.91rem; line-height: 1.8; }
+    .feature-card ul { margin: 18px 0 0; padding: 0; list-style: none; }
+    .feature-card li { position: relative; margin: 10px 0; padding-left: 18px; color: var(--dfy-muted); font-size: 0.88rem; line-height: 1.65; }
+    .feature-card li::before { position: absolute; top: 0.72em; left: 0; width: 6px; height: 6px; border: 1px solid var(--dfy-mint); border-radius: 50%; content: ""; }
+    .viewer-shot { margin: 24px 0 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--dfy-line); background: #05090f; }
+    .viewer-shot img { display: block; width: 100%; }
+    .viewer-shot figcaption { padding: 11px 14px; color: var(--dfy-muted); font-size: 0.7rem; line-height: 1.55; border-top: 1px solid var(--dfy-line); }
+    .micro-diagram { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 24px; }
+    .micro-diagram span { padding: 10px 6px; border: 1px solid var(--dfy-line); border-radius: 10px; color: var(--dfy-mint); font-size: 0.68rem; text-align: center; }
+    .workflow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: steps; }
+    .step { position: relative; padding: 28px; border-top: 1px solid var(--dfy-line); counter-increment: steps; }
+    .step::before { display: block; margin-bottom: 34px; color: var(--dfy-mint); font-size: 0.72rem; letter-spacing: 0.14em; content: "0" counter(steps); }
+    .step h3 { margin-bottom: 12px; }
+    .step p { font-size: 0.9rem; line-height: 1.8; }
+    .path-panel { padding: 42px; overflow: hidden; }
+    .path-top { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 44px; align-items: start; }
+    .path-top p { line-height: 1.85; }
+    .path-diagram { position: relative; min-height: 230px; }
+    .node {
+      position: absolute;
+      top: 50%;
+      width: 128px;
+      padding: 17px 12px;
+      border: 1px solid rgba(159, 227, 207, 0.34);
+      border-radius: 16px;
+      background: rgba(159, 227, 207, 0.06);
+      color: var(--dfy-paper);
+      font-size: 0.84rem;
+      text-align: center;
+      transform: translateY(-50%);
+    }
+    .node small { display: block; margin-top: 5px; color: var(--dfy-muted); font-size: 0.64rem; }
+    .node-local { left: 0; }
+    .node-remote { right: 0; }
+    .path-lines { position: absolute; top: 50%; left: 128px; right: 128px; height: 86px; border-top: 1px solid rgba(159, 227, 207, 0.56); transform: translateY(-50%); }
+    .path-lines::before,
+    .path-lines::after { position: absolute; left: 50%; width: 8px; height: 8px; border-top: 1px solid var(--dfy-mint); border-right: 1px solid var(--dfy-mint); content: ""; }
+    .path-lines::before { top: -4px; transform: rotate(45deg); }
+    .path-lines::after { bottom: -4px; transform: rotate(-135deg); }
+    .path-label { position: absolute; left: 50%; padding: 3px 9px; border: 1px solid var(--dfy-line); border-radius: 999px; background: #0a1721; color: var(--dfy-mint); font-size: 0.62rem; letter-spacing: 0.1em; transform: translateX(-50%); }
+    .path-label-direct { top: -31px; }
+    .path-label-relay { bottom: -31px; color: var(--dfy-gold); }
+    .relay-node { position: absolute; top: calc(50% + 54px); left: 50%; padding: 6px 12px; border: 1px solid rgba(244, 217, 160, 0.26); border-radius: 999px; color: var(--dfy-gold); font-size: 0.64rem; transform: translateX(-50%); }
+    .path-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--dfy-line); }
+    .path-facts strong { display: block; margin-bottom: 8px; color: var(--dfy-paper); font-size: 0.92rem; font-weight: 400; }
+    .path-facts span { color: var(--dfy-muted); font-size: 0.8rem; line-height: 1.65; }
+    .security-grid { display: grid; grid-template-columns: 0.86fr 1.14fr; gap: 18px; }
+    .security-statement { padding: 34px; background: linear-gradient(145deg, rgba(159, 227, 207, 0.1), rgba(159, 227, 207, 0.015)); }
+    .security-statement h3 { margin: 18px 0; font-size: 1.55rem; line-height: 1.4; }
+    .security-statement p { font-size: 0.88rem; line-height: 1.8; }
+    .security-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; padding: 12px 34px; }
+    .security-item { padding: 22px 0; border-bottom: 1px solid var(--dfy-line); }
+    .security-item strong { display: block; margin-bottom: 7px; color: var(--dfy-paper); font-size: 0.91rem; font-weight: 400; }
+    .security-item span { color: var(--dfy-muted); font-size: 0.79rem; line-height: 1.7; }
+    .platform-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .platform-card { padding: 25px 22px; }
+    .platform-mark { display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 30px; border: 1px solid rgba(159, 227, 207, 0.32); border-radius: 11px; color: var(--dfy-mint); font-size: 0.78rem; }
+    .platform-card h3 { margin-bottom: 9px; }
+    .platform-card p { font-size: 0.78rem; line-height: 1.75; }
+    .platform-status { display: inline-flex; align-items: center; gap: 6px; margin-top: 17px; color: var(--dfy-gold); font-size: 0.66rem; letter-spacing: 0.04em; }
+    .platform-status::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; content: ""; }
+    .download-shell { padding: 38px; }
+    .download-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; margin-bottom: 28px; }
+    .download-header p { max-width: 440px; font-size: 0.86rem; line-height: 1.8; }
+    .checksum-link { flex: 0 0 auto; color: var(--dfy-mint); font-size: 0.78rem; }
+    .download-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .download-card { display: grid; grid-template-columns: 116px 1fr; gap: 18px; padding: 22px; border: 1px solid var(--dfy-line); border-radius: 16px; background: rgba(4, 12, 19, 0.36); }
+    .download-platform { color: var(--dfy-paper); font-size: 0.88rem; }
+    .download-platform small { display: block; margin-top: 5px; color: var(--dfy-muted); font-size: 0.66rem; line-height: 1.5; }
+    .download-links { display: flex; flex-wrap: wrap; gap: 8px 14px; align-content: start; }
+    .download-links a { color: var(--dfy-mint); font-size: 0.76rem; line-height: 1.6; text-decoration: underline; text-decoration-color: rgba(159, 227, 207, 0.28); text-underline-offset: 4px; }
+    .download-links a:hover { text-decoration-color: currentColor; }
+    .unsigned-note { margin: 20px 0 0 !important; color: var(--dfy-gold) !important; font-size: 0.76rem !important; line-height: 1.7 !important; }
+    .source-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .source-card { padding: 30px; }
+    .source-card h3 { margin-bottom: 13px; font-size: 1.2rem; }
+    .source-card p { font-size: 0.84rem; line-height: 1.85; }
+    .source-card a { color: var(--dfy-mint); text-decoration: underline; text-decoration-color: rgba(159, 227, 207, 0.25); text-underline-offset: 4px; }
+    .verification-note { margin-top: 18px; padding: 26px 30px; border: 1px dashed rgba(244, 217, 160, 0.3); border-radius: 18px; background: rgba(244, 217, 160, 0.025); }
+    .verification-note strong { color: var(--dfy-gold); font-weight: 400; }
+    .verification-note p { margin-top: 8px; font-size: 0.8rem; line-height: 1.85; }
+    .dfy-page .footer { margin-top: 76px; padding-top: 24px; border-top: 1px solid var(--dfy-line); font-size: 0.7rem; line-height: 1.8; }
+
+    @keyframes previewIn {
+      from { opacity: 0; transform: perspective(1400px) translateY(28px) rotateY(-5deg) rotateX(2deg); }
+      to { opacity: 1; transform: perspective(1400px) rotateY(-2.5deg) rotateX(1deg); }
+    }
+
+    @media (max-width: 960px) {
+      .dfy-page { width: min(920px, 92vw); }
+      .hero { grid-template-columns: 1fr; gap: 46px; }
+      .hero-copy { max-width: 720px; }
+      .hero-preview { max-width: 820px; transform: none; animation-name: fadeInUp; }
+      .section-head, .path-top { grid-template-columns: 1fr; gap: 18px; }
+      .feature-grid { grid-template-columns: 1fr 1fr; }
+      .feature-card.wide { grid-column: 1 / -1; grid-row: auto; min-height: auto; }
+      .feature-card { min-height: 230px; }
+      .platform-grid { grid-template-columns: 1fr 1fr; }
+      .security-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 700px) {
+      .dfy-page { width: min(92vw, 620px); padding-top: 58px; }
+      .dfy-page .back { margin-bottom: 34px; }
+      .brand-icon { width: 60px; height: 60px; border-radius: 17px; }
+      .brand-lockup { gap: 14px; }
+      .dfy-page h1 { font-size: clamp(2.7rem, 13vw, 4.5rem); }
+      .dfy-page h1 span { margin-top: 14px; font-size: 0.27em; }
+      .hero-actions { align-items: stretch; }
+      .hero-actions .button { flex: 1 1 160px; }
+      .hero-preview { padding: 8px; border-radius: 20px; }
+      .hero-preview img { border-radius: 13px; }
+      .preview-caption { flex-direction: column; gap: 4px; }
+      .section { margin-top: 82px; }
+      .section-head { margin-bottom: 24px; }
+      .feature-grid, .workflow, .path-facts, .security-list, .platform-grid, .download-grid, .source-grid { grid-template-columns: 1fr; }
+      .feature-card.wide { grid-column: auto; }
+      .feature-card { min-height: auto; padding: 25px; }
+      .feature-card.wide { padding: 0 0 25px; }
+      .feature-card.wide > :not(.viewer-shot) { margin-left: 25px; margin-right: 25px; }
+      .micro-diagram { grid-template-columns: 1fr 1fr; }
+      .step { padding: 24px 4px; }
+      .step::before { margin-bottom: 22px; }
+      .path-panel, .download-shell { padding: 26px 22px; }
+      .path-diagram { min-height: 250px; margin-top: 10px; }
+      .node { top: 34%; width: 104px; padding: 14px 8px; font-size: 0.76rem; }
+      .path-lines { top: 34%; left: 104px; right: 104px; }
+      .relay-node { top: calc(34% + 54px); }
+      .path-facts { gap: 20px; }
+      .security-list { padding: 4px 25px; }
+      .platform-card { min-height: auto; }
+      .platform-mark { margin-bottom: 20px; }
+      .download-header { align-items: flex-start; flex-direction: column; gap: 14px; }
+      .download-card { grid-template-columns: 1fr; gap: 12px; }
+    }
+
+    @media (max-width: 390px) {
+      .dfy-page { width: 94vw; }
+      .hero-preview { margin: 0 -4px; }
+      .path-panel, .download-shell { padding: 22px 18px; }
+      .node { width: 92px; }
+      .path-lines { left: 92px; right: 92px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .dfy-page *, .dfy-page *::before, .dfy-page *::after { animation: none !important; transition-duration: 0.01ms !important; }
+      .hero-preview { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#content">跳到主要内容</a>
+  <canvas id="bg" data-scene="mobius" aria-hidden="true"></canvas>
+
+  <main class="page dfy-page" id="content">
+    <a class="back" href="../../projects.html">← 返回 Apps / Back to Apps</a>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="brand-lockup">
+          <img class="brand-icon" src="assets/icon.png" alt="大肥鱼远程应用图标" width="76" height="76" />
+          <div class="eyebrow">Dafeiyu Remote<br />Remote desktop, made calm.</div>
+        </div>
+        <h1 id="hero-title">大肥鱼远程<span>把桌面带到你手边。</span></h1>
+        <p class="hero-lead">
+          一套源码可见的跨平台远程桌面。原生界面、P2P 直连与自建中继、自适应画质，
+          以及键鼠、剪贴板和文件协作——<strong>连接够近，工具够安静。</strong>
+        </p>
+        <div class="release-line">
+          <span class="release-dot" aria-hidden="true"></span>
+          <span>v0.2.1</span>
+          <span>2026.11.28</span>
+          <span>Windows · macOS · Linux · Android</span>
+        </div>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#download">下载 v0.2.1</a>
+          <a class="button button-quiet" href="https://github.com/kanghelyu/dafeiyu-remote" target="_blank" rel="noopener noreferrer">查看源码</a>
+        </div>
+        <p class="hero-note">PolyForm Noncommercial · 非商用源码可见 · 早期版本，仍在持续打磨</p>
+      </div>
+
+      <figure class="hero-preview">
+        <div class="window-bar" aria-hidden="true">
+          <span class="window-dots"><i></i><i></i><i></i></span>
+          <span class="window-label">Native Manager · development preview</span>
+        </div>
+        <img src="assets/manager.png" alt="大肥鱼远程开发版管理端：设备、允许控制、中继、虚拟显示与诊断五页" width="1122" height="752" fetchpriority="high" />
+        <figcaption class="preview-caption">
+          <span>管理端 · 设备 / Agent / 中继 / 虚拟显示 / 诊断</span>
+          <span>开发版界面预览</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="section" aria-labelledby="native-title">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">01 · Native</div>
+          <h2 id="native-title">原生到每一端，<br />不把桌面装进网页。</h2>
+        </div>
+        <p>
+          Rust 内核负责采集、编码、传输和会话；桌面端使用原生窗口部件，Android 使用原生视图。
+          没有 Electron 外壳，没有第二套浏览器渲染层，输入与显示都留在系统最近的路径上。
+        </p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="glass-panel feature-card wide">
+          <span class="feature-number">VIEWER / 01</span>
+          <h3>一个悬浮工具条，只留下此刻需要的动作。</h3>
+          <p>全屏、暂停控制、连接统计、断开。窄窗口自动收紧布局，中文文字由内置字体直接栅格化，状态与统计不必挤进标题栏。</p>
+          <figure class="viewer-shot">
+            <img src="assets/viewer.png" alt="大肥鱼远程开发版 Viewer：全屏、暂停控制、连接统计、断开连接工具条" width="1282" height="752" loading="lazy" />
+            <figcaption>Viewer 工具条 · 合成测试画面 · 开发版界面预览</figcaption>
+          </figure>
+        </article>
+
+        <article class="glass-panel feature-card">
+          <span class="feature-number">MANAGER / 02</span>
+          <h3>五页，一条清楚的工作流。</h3>
+          <p>连接设备、启动 Agent、管理中继、查看虚拟显示、运行诊断。会话口令只经 stdin 传递，不写进设备书签。</p>
+          <div class="micro-diagram" aria-label="管理端五个页面">
+            <span>设备</span><span>控制</span><span>中继</span><span>显示</span>
+          </div>
+        </article>
+
+        <article class="glass-panel feature-card">
+          <span class="feature-number">RUST / 03</span>
+          <h3>共享内核，平台后端各自负责。</h3>
+          <p>Windows WGC / Media Foundation，macOS ScreenCaptureKit / VideoToolbox，Linux X11，Android MediaProjection / MediaCodec。</p>
+        </article>
+
+        <article class="glass-panel feature-card">
+          <span class="feature-number">QUALITY / 04</span>
+          <h3>画质跟着链路走。</h3>
+          <p>接收端反馈 RTT、丢包与实际流量，动态调整分辨率、帧率和码率；用户设置是上限，不是被迫承受的固定档位。</p>
+        </article>
+
+        <article class="glass-panel feature-card">
+          <span class="feature-number">CONTROL / 05</span>
+          <h3>控制可以随时停下。</h3>
+          <p>F11 全屏，Esc 退出，Ctrl+Alt+Shift+Q 暂停或继续输入。暂停时画面继续，键鼠不再送到远端。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="workflow-title">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">02 · Flow</div>
+          <h2 id="workflow-title">从打开，到看见。</h2>
+        </div>
+        <p>管理端把启动参数、会话口令和状态收进一个窗口；命令行仍保留给脚本、服务器和自动化场景。</p>
+      </div>
+      <div class="workflow">
+        <article class="step">
+          <h3>在被控端共享桌面</h3>
+          <p>启动 Agent，选择显示器。Windows、macOS、Android 会进入各自的系统授权流程；Linux 当前使用 X11 / Xvfb。</p>
+        </article>
+        <article class="step">
+          <h3>在管理端填入连接信息</h3>
+          <p>输入地址、会话口令与可选的证书指纹。需要中继时，使用已配置的中继档案或手动指定。</p>
+        </article>
+        <article class="step">
+          <h3>在原生 Viewer 里直接控制</h3>
+          <p>画面按窗口比例缩放并保留 letterbox；显式开启控制后，键鼠回到被控端，剪贴板和文件按会话权限协作。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="path-title">
+      <div class="glass-panel path-panel">
+        <div class="path-top">
+          <div>
+            <div class="section-kicker">03 · Connection</div>
+            <h2 id="path-title">一条连接，两条路。</h2>
+            <p>优先尝试 P2P 直连；需要时使用自建 Relay。路径切换通过带签名的 PREPARE / COMMIT 完成，新连接重新认证，权限只减不增，采集与编码运行时继续复用。</p>
+          </div>
+          <div class="path-diagram" role="img" aria-label="主控与被控之间可走 P2P 直连或自建中继">
+            <div class="node node-local">Viewer<small>主控端</small></div>
+            <div class="node node-remote">Agent<small>被控端</small></div>
+            <div class="path-lines" aria-hidden="true"></div>
+            <span class="path-label path-label-direct">P2P · QUIC</span>
+            <span class="path-label path-label-relay">RELAY</span>
+            <span class="relay-node">自建中继</span>
+          </div>
+        </div>
+        <div class="path-facts">
+          <div><strong>端到端认证</strong><span>QUIC / TLS 1.3 + Argon2id auth v2，角色与权限位分离。</span></div>
+          <div><strong>可恢复迁移</strong><span>epoch 与 token 轮换，帧序号连续；本机链路已验证迁移流程。</span></div>
+          <div><strong>诚实的边界</strong><span>公网 NAT、两台独立物理设备与真实弱网仍待进一步验收。</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="security-title">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">04 · Permission</div>
+          <h2 id="security-title">默认少做一点，<br />授权时更清楚一点。</h2>
+        </div>
+        <p>安全不是一句“端到端加密”，而是连接、认证、权限与凭据各自守住的边界。项目仍处于早期阶段，不把尚未完成的能力写成已完成。</p>
+      </div>
+      <div class="security-grid">
+        <article class="glass-panel security-statement">
+          <span class="feature-number">SECURE BY DEFAULT</span>
+          <h3>没有默认口令，<br />也没有默认允许控制。</h3>
+          <p>Agent 默认只监听回环地址。输入、剪贴板与文件接收都要显式启用；口令长度要求 16–1024 字节，管理器使用有界 stdin 传递并即时清零。</p>
+        </article>
+        <div class="glass-panel security-list">
+          <div class="security-item"><strong>双向认证</strong><span>每条新路径重新完成 auth v2，不提供 legacy 降级。</span></div>
+          <div class="security-item"><strong>权限只减</strong><span>VIEW、CONTROL 等权限位按能力构建，迁移不可扩权。</span></div>
+          <div class="security-item"><strong>最小化暴露</strong><span>回环监听、无默认口令、敏感参数不明文落盘。</span></div>
+          <div class="security-item"><strong>可审计实现</strong><span>Rust 源码、协议规范、SBOM 与验证记录公开可查。</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="platform-title">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">05 · Platforms</div>
+          <h2 id="platform-title">四种终端，<br />各自尊重系统。</h2>
+        </div>
+        <p>下载包覆盖四个平台，但成熟度并不相同。这里按当前实现与验证范围分别标注，不用一张绿色勾选表掩盖边界。</p>
+      </div>
+      <div class="platform-grid">
+        <article class="glass-panel platform-card">
+          <div class="platform-mark" aria-hidden="true">W</div>
+          <h3>Windows</h3>
+          <p>WGC 优先、DXGI 回退，Media Foundation H.264，原生 Manager 与 Viewer。已有本机及同机跨 OS 证据。</p>
+          <span class="platform-status">x64 安装包 / 便携包</span>
+        </article>
+        <article class="glass-panel platform-card">
+          <div class="platform-mark" aria-hidden="true">M</div>
+          <h3>macOS</h3>
+          <p>ScreenCaptureKit、VideoToolbox、CGEvent、NSPasteboard 与 Retina Manager。Apple Silicon 模块和打包验证较多。</p>
+          <span class="platform-status">Apple Silicon / Intel · 未签名</span>
+        </article>
+        <article class="glass-panel platform-card">
+          <div class="platform-mark" aria-hidden="true">L</div>
+          <h3>Linux</h3>
+          <p>X11 采集与输入、Xvfb 隔离虚拟显示、DEB / RPM 与独立 Relay。当前不提供原生 Wayland 完整桌面支持。</p>
+          <span class="platform-status">amd64 / arm64</span>
+        </article>
+        <article class="glass-panel platform-card">
+          <div class="platform-mark" aria-hidden="true">A</div>
+          <h3>Android</h3>
+          <p>Kotlin 原生 Host / Viewer、MediaProjection、MediaCodec、横屏触控与运行时画质控制。主要证据来自模拟器。</p>
+          <span class="platform-status">签名 APK / AAB · Debug APK</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="download" aria-labelledby="download-title">
+      <div class="glass-panel download-shell">
+        <div class="download-header">
+          <div>
+            <div class="section-kicker">06 · Download</div>
+            <h2 id="download-title">带走一个安静的连接。</h2>
+            <p>当前公开版本为 v0.2.1。安装前请核对 SHA-256；不同架构请选择对应文件。</p>
+          </div>
+          <a class="checksum-link" href="https://github.com/kanghelyu/dafeiyu-remote/releases/download/v0.2.1+ci1/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">校验 SHA256SUMS ↗</a>
+        </div>
+        <div class="download-grid">
+          <article class="download-card">
+            <div class="download-platform">Windows<small>x86_64</small></div>
+            <div class="download-links">
+              <a href="https://github.com/kanghelyu/dafeiyu-remote/releases/download/v0.2.1+ci1/dafeiyu-0.2.1+ci1-windows-x86_64-setup.exe" target="_blank" rel="noopener noreferrer">Setup.exe</a>
+              <a href="https://github.com/kanghelyu/dafeiyu-remote/releases/download/v0.2.1+ci1/dafeiyu-0.2.1+ci1-x86_64-pc-windows-msvc.zip" target="_blank" rel="noopener noreferrer">便携 ZIP</a>
+            </div>
+          </article>
+          <article class="download-card">
+            <div class="download-platform">macOS<small>Apple Silicon</small></div>
+            <div class="download-links">
+              <a href="https://github.com/kanghelyu/dafeiyu-remote/releases/download/v0.2.1+ci1/dafeiyu-0.2.1+ci1-macos-arm64-unsigned.dmg" target="_blank" rel="noopener noreferrer">DMG · 未签名</a>
+              <a href="https://github.com/kanghelyu/dafeiyu-remote/releases/download/v0.2.1+ci1/dafeiyu-0.2.1+ci1-macos-arm64-unsigned.pkg" target="_blank" rel="noopener noreferrer">PKG · 未签名</a>
+            </div>
+          </article>
+          <article class="download-card">
+            <div class="download-platform">macOS<small>Intel</small></div>
+            <div class="download-links">
+              <a href="https://github.com/kanghelyu/dafeiyu-remote/releases/download/v0.2.1+ci1/dafeiyu-0.2.1+ci1-macos-x86_64-unsigned.dmg" target="_blank" rel="noopener noreferrer">DMG · 未签名</a>
+              <a href="https://github.com/kanghelyu/dafeiyu-remote/releases/download/v0.2.1+ci1/dafeiyu-0.2.1+ci1-macos-x86_64-unsigned.pkg" target="_blank" rel="noopener noreferrer">PKG · 未签名</a>
+            </div>
+          </article>
+          <article class="download-card">
+            <div class="download-platform">Linux<small>amd64 / x86_64</small></div>
+            <div class="download-links">
+              <a href="https://github.com/kanghelyu/dafeiyu-remote/releases/download/v0.2.1+ci1/dafeiyu_0.2.1+ci1_amd64.deb" target="_blank" rel="noopener noreferrer">DEB</a>
+              <a href="https://github.com/kanghelyu/dafeiyu-remote/releases/download/v0.2.1+ci1/dafeiyu-0.2.1+ci1-1.x86_64.rpm" target="_blank" rel="noopener noreferrer">RPM</a>
+            </div>
+          </article>
+          <article class="download-card">
+            <div class="download-platform">Linux<small>arm64 / aarch64</small></div>
+            <div class="download-links">
+              <a href="https://github.com/kanghelyu/dafeiyu-remote/releases/download/v0.2.1+ci1/dafeiyu_0.2.1+ci1_arm64.deb" target="_blank" rel="noopener noreferrer">DEB</a>
+              <a href="https://github.com/kanghelyu/dafeiyu-remote/releases/download/v0.2.1+ci1/dafeiyu-0.2.1+ci1-1.aarch64.rpm" target="_blank" rel="noopener noreferrer">RPM</a>
+            </div>
+          </article>
+          <article class="download-card">
+            <div class="download-platform">Android<small>arm64 / x86_64</small></div>
+            <div class="download-links">
+              <a href="https://github.com/kanghelyu/dafeiyu-remote/releases/download/v0.2.1+ci1/dafeiyu-v0.2.1+ci1-release.apk" target="_blank" rel="noopener noreferrer">签名 Release APK</a>
+              <a href="https://github.com/kanghelyu/dafeiyu-remote/releases/download/v0.2.1+ci1/dafeiyu-v0.2.1+ci1-release.aab" target="_blank" rel="noopener noreferrer">签名 Release AAB</a>
+              <a href="https://github.com/kanghelyu/dafeiyu-remote/releases/download/v0.2.1+ci1/dafeiyu-v0.2.1+ci1-debug.apk" target="_blank" rel="noopener noreferrer">Debug APK</a>
+            </div>
+          </article>
+        </div>
+        <p class="unsigned-note">Android v0.2.1 Release APK/AAB 已使用专用发布密钥签名；这不是 Google Play 上架或真机验收。macOS 当前产物仍未签名 / 公证，Windows 安装包也未签名。仅在信任来源的前提下安装，并先核对发布页提供的 SHA-256。</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="source-title">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">07 · Source</div>
+          <h2 id="source-title">可以读，可以审，<br />也可以自己跑起来。</h2>
+        </div>
+        <p>从协议、传输、采集到界面，代码与设计记录都在仓库里。构建、运行和每条验证结论的范围都可以追溯。</p>
+      </div>
+      <div class="source-grid">
+        <article class="glass-panel source-card">
+          <h3>源码与参与</h3>
+          <p><a href="https://github.com/kanghelyu/dafeiyu-remote" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a> · <a href="https://github.com/kanghelyu/dafeiyu-remote/blob/main/docs/STATUS.md" target="_blank" rel="noopener noreferrer">当前状态 ↗</a> · <a href="https://github.com/kanghelyu/dafeiyu-remote/blob/main/docs/FEATURE-MATRIX.md" target="_blank" rel="noopener noreferrer">功能矩阵 ↗</a></p>
+          <p>Rust workspace，声明 MSRV 1.75。平台专属代码按 cfg 隔离；打包脚本、CI、SBOM 与验收记录一并保留。</p>
+        </article>
+        <article class="glass-panel source-card">
+          <h3>许可证</h3>
+          <p><strong>PolyForm Noncommercial 1.0.0</strong>：源码可见，仅限非商用。这不是 OSI 认定的开源许可证；商业使用、商用分发或闭源衍生不在当前授权范围内。</p>
+          <p>协议规范文本单独采用 Apache-2.0 / CC-BY-4.0，与代码许可证相互独立。</p>
+        </article>
+      </div>
+      <div class="verification-note">
+        <strong>关于界面与验收范围</strong>
+        <p>本页 Manager 与 Viewer 截图来自 2026-11-28 的开发构建，不一定与 v0.2.1 安装包逐像素一致。当前证据包含单元 / 集成测试、本机真实链路、同机 Windows ↔ Linux 隔离虚拟机与 macOS 模块测试；不等于两台独立物理设备、公网 NAT、全部真机或产品级发布验收。macOS 安装包未签名，Android v0.2.1 发布包已签名但尚未完成真机 / Google Play 验收；Wayland、完整虚拟多屏与长期弱网仍在推进。</p>
+      </div>
+    </section>
+
+    <footer class="footer">DAFEIYU REMOTE · NATIVE · QUIC · POLYFORM NONCOMMERCIAL<br />© 2026 Kanghe Lyu · 大肥鱼远程</footer>
+  </main>
+</body>
+</html>
